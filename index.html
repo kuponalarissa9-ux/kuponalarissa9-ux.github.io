@@ -3,7 +3,10 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no" />
-    <meta name="color-scheme" content="light dark" />
+    <meta name="color-scheme" content="dark" />
+    <meta name="theme-color" content="#180d08" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <link rel="icon" href="data:," />
     <title>Course d'Afrique 4x4</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -528,6 +531,300 @@
         #screen-game .overlay-msg .om-big{ font-size:54px; }
       }
     </style>
+    <style id="design-v15">
+      /* ============ DESIGN V15 : Kinshasa au coucher du soleil ============
+         Lumiere chaude sur tous les ecrans, composition epuree, hierarchie
+         claire, bordures fines dorees, ombres chaudes. Fond bordeaux-terre,
+         cartes brun chaud, texte creme, or doux, orange couchant pour
+         l'action. Ergonomie iPhone : zones sures, 100dvh, menus en portrait
+         ET en paysage, rail lateral fin en paysage court, ecrans principaux
+         dans 360-440 px de haut, cibles >= 48 px. Ecran de course inchange. */
+      :root{
+        --bg:#180d08; --bg2:#26130a; --card:#2c1b10; --card2:#3a2413;
+        --ink:#f5eedc; --ink-soft:#d3bfa3;
+        --wine:#a3121f; --gold:#c9a45d; --gold-deep:#a9853f; --gold-soft:#3d2a10;
+        --line:rgba(201,164,93,.32); --locked:#a68d6d; --danger:#ff7a5c; --ok:#5ec983;
+        --shadow:0 10px 24px rgba(10,3,0,.45), 0 2px 6px rgba(10,3,0,.35);
+        --radius:16px;
+      }
+      html{ height:100%; }
+      body{
+        background:
+          radial-gradient(120% 55% at 85% -5%, rgba(232,106,30,.34) 0%, rgba(232,106,30,0) 55%),
+          radial-gradient(90% 40% at 8% 0%, rgba(163,18,31,.28) 0%, rgba(163,18,31,0) 60%),
+          linear-gradient(180deg,#2a130a 0%, #180d08 34%, #120906 100%);
+        background-attachment:fixed;
+        padding-bottom:calc(84px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
+      }
+      .app{
+        max-width:600px;
+        padding-left:max(16px, env(safe-area-inset-left, 0px));
+        padding-right:max(16px, env(safe-area-inset-right, 0px));
+      }
+      /* ---------- Titres de pages : creme, filet dore ---------- */
+      .page-head{ padding:20px 2px 8px; }
+      .page-head h2{ color:var(--ink); font-size:26px; font-weight:900; font-style:italic; text-transform:uppercase; line-height:1.08; }
+      .page-head h2::after{ content:""; display:block; width:52px; height:3px; border-radius:3px; margin-top:8px; background:linear-gradient(90deg,#e86a1e,var(--gold)); }
+      .page-head p{ color:var(--ink-soft); font-size:15px; }
+      .section-title{ color:var(--ink); }
+      .mode-group{ color:#f0cd85; }
+      .mode-group small{ color:var(--ink-soft); }
+      /* ---------- Cartes : brun chaud, bordure fine ---------- */
+      .mini-card,.howto,.tour-banner,.circuit-pill,.login-card,.mode-card,.car-card,
+      .breakdown,.rules,.tilt-stage,.mm-row,.hist-row,.hist-empty,.balance-card,.reward-card{
+        background:linear-gradient(165deg,#33200f 0%, #2a190d 60%, #241408 100%);
+        border:1px solid var(--line);
+        box-shadow:var(--shadow);
+      }
+      .mode-card::before{ width:4px; background:linear-gradient(180deg,#e86a1e,var(--gold)); }
+      .mode-card .md-tag{ background:rgba(232,106,30,.18); color:#f5c86e; }
+      .mode-card .md-sub,.car-card .cc-desc,.rules .rl-sub,.section-sub{ color:var(--ink-soft); }
+      .car-card .cc-type{ color:#f5c86e; }
+      .tour-banner .tb-title,.rules h2{ color:var(--ink); }
+      .tour-banner .tb-badge{ background:rgba(232,106,30,.16); color:#f5c86e; }
+      .cp-dot{ background:linear-gradient(160deg,#c22418,#6d0b14); box-shadow:inset 0 0 0 2px rgba(240,205,133,.5); }
+      .circuit-pill.locked .cp-dot{ background:#4a3826; }
+      .cp-state.soon,.mm-soon{ border:1px solid var(--line); color:var(--locked); }
+      .stat-bar,.tilt-meter{ background:rgba(245,238,220,.14); }
+      .chip{ background:#241708; border:1px solid var(--line); }
+      .login-input,.num-input{ background:#1d1108; border:1px solid var(--line); color:var(--ink); }
+      .cc-action.select{ background:#241708; border:1px solid var(--gold); }
+      .balance-card,.reward-card{ border:1px solid rgba(201,164,93,.5); background:linear-gradient(150deg,#3d2110,#241305 60%,#180b04); }
+      /* ---------- Boutons : couchant ---------- */
+      .btn-main{
+        background:linear-gradient(135deg,#e86a1e 0%, #c33d12 48%, #a3121f 100%);
+        color:#fff7ea; border:1px solid rgba(255,220,160,.45); border-radius:16px;
+        box-shadow:0 10px 22px rgba(163,18,31,.35), inset 0 1px 0 rgba(255,255,255,.25);
+      }
+      .btn-ghost{ background:rgba(245,238,220,.05); border:1px solid var(--line); color:var(--ink); border-radius:16px; }
+      .cc-action.unlock{ background:linear-gradient(135deg,#e86a1e,#a3121f); }
+      .cc-action.selected{ background:linear-gradient(180deg,#f2d488,var(--gold) 60%,var(--gold-deep)); color:#2b1a05; }
+      /* ---------- Heros epures : peu de texte sur le visuel ---------- */
+      .hero,.login-hero{ margin:10px 0 0; border-radius:24px; border:1px solid rgba(240,205,133,.35); box-shadow:0 16px 32px rgba(10,3,0,.5); }
+      .hero img{ height:290px; }
+      .login-hero img{ height:250px; }
+      .hero::after,.login-hero::after{ background:linear-gradient(180deg, rgba(30,12,4,0) 42%, rgba(30,12,4,.38) 68%, rgba(24,9,3,.82) 100%); }
+      .hero-text{ bottom:16px; }
+      .hero-text h1,.login-hero h1{ font-size:clamp(30px,8.4vw,42px); margin:0 0 4px; }
+      .hero-text p,.login-hero p{ font-size:14.5px; font-weight:600; opacity:.96; max-width:40ch; }
+      .hero-chip{ top:12px; left:12px; transform:none; background:rgba(24,9,3,.55); border:1px solid rgba(255,233,196,.4); font-size:11.5px; padding:7px 11px; }
+      .login-hero .lh-text{ bottom:14px; }
+      .login-hero .lh-kicker{ display:none; }
+      .login-card{ margin-top:14px; border-radius:20px; }
+      /* ---------- Accueil : portefeuille creme, action couchant ---------- */
+      .pilot-line{ margin:14px 2px 10px; color:var(--ink-soft); }
+      .pilot-line b{ color:var(--ink); }
+      .wallet-pill{
+        margin:0 0 12px; width:100%; border-radius:18px; min-height:62px;
+        background:linear-gradient(120deg,#f7ecd2,#efdcb2); border:1px solid rgba(240,205,133,.7); color:#2b1a05;
+        box-shadow:0 10px 22px rgba(10,3,0,.4);
+      }
+      .wallet-pill .wp-label{ color:#7a5a26; }
+      .wallet-pill .wp-value small{ color:#a3121f; }
+      .wallet-pill .wp-go{ color:#a9853f; }
+      .coin-ic{ color:#6d0b14; }
+      .big-play{
+        background:linear-gradient(130deg,#e86a1e 0%, #b93a10 52%, #7d0d16 100%);
+        border:1px solid rgba(255,220,160,.5); border-radius:20px; min-height:84px; margin-bottom:10px;
+        box-shadow:0 14px 28px rgba(125,13,22,.4), inset 0 1px 0 rgba(255,255,255,.22); color:#fff7ea;
+      }
+      .big-play .bp-flag{ background:rgba(24,9,3,.28); border:1px solid rgba(255,233,196,.55); color:#ffe9c4; }
+      .big-play .bp-cta{ background:linear-gradient(180deg,#fdf3d8,#f2d488 60%,var(--gold)); color:#5c0a10; }
+      .big-play .bp-cta svg{ fill:#5c0a10; }
+      .link-row{ margin-bottom:12px; }
+      .link-row button{ border:1px solid var(--line); background:rgba(245,238,220,.05); border-radius:14px; min-height:50px; }
+      .howto{ border-radius:20px; padding:16px; margin-bottom:12px; }
+      .howto h2{ font-size:18px; }
+      .step .st-num{ background:linear-gradient(150deg,#e86a1e,#a3121f); color:#fff7ea; box-shadow:inset 0 0 0 2px rgba(240,205,133,.55); }
+      .step + .step{ border-top:1px dashed var(--line); }
+      .note{ color:var(--ink-soft); }
+      /* ---------- Barre d'onglets : chaude, zones sures, rien de tronque ---------- */
+      .tabbar{
+        background:rgba(24,11,5,.92); border-top:1px solid var(--line);
+        padding:8px max(10px, env(safe-area-inset-right, 0px)) calc(8px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px))) max(10px, env(safe-area-inset-left, 0px));
+      }
+      .tab-btn{ min-height:54px; border-radius:14px; font-size:12.5px; line-height:1.15; text-align:center; color:var(--ink-soft); padding:6px 4px; }
+      .tab-btn .t-ic svg{ width:21px; height:21px; }
+      .tab-btn.active{ background:linear-gradient(140deg,#e86a1e,#a3121f); color:#fff7ea; box-shadow:0 6px 14px rgba(125,13,22,.45); }
+      /* L'invitation a tourner ne bloque plus les menus en portrait :
+         elle ne concerne que l'ecran de course. */
+      .rotate-note{ display:none !important; }
+      @media (orientation: portrait) and (max-width: 700px){
+        body.in-game .rotate-note{ display:flex !important; }
+      }
+      /* ---------- Portrait telephone : respiration ---------- */
+      @media (max-width: 700px) and (orientation: portrait){
+        .hero img{ height:250px; }
+        .login-hero img{ height:215px; }
+        .car-card .cc-img img{ height:180px; }
+      }
+      /* ================================================================
+         PAYSAGE COURT — iPhone 17 : 932x430, 844x390, 740x360
+         Hauteur rare : rail lateral fin a gauche (zones sures incluses),
+         chaque ecran tient dans la hauteur, listes en grilles compactes
+         a defilement interne, actions principales toujours visibles. */
+      @media (orientation: landscape) and (max-height: 700px){
+        body{
+          padding-bottom:0;
+          padding-left:calc(80px + env(safe-area-inset-left, 0px));
+          padding-right:env(safe-area-inset-right, 0px);
+        }
+        body.in-game{ padding-left:0; padding-right:0; }
+        body:has(#screen-login.active), body:has(#screen-tiltcheck.active){ padding-left:env(safe-area-inset-left, 0px); }
+        .app{ max-width:1080px; height:100dvh; padding:8px 12px 8px 4px; }
+        .screen.active{ height:calc(100dvh - 16px); overflow-y:auto; overflow-x:hidden; overscroll-behavior:contain; scrollbar-width:none; padding-bottom:6px; }
+        .screen.active::-webkit-scrollbar{ display:none; }
+        .page-head{ padding:2px 2px 6px; }
+        .page-head h2{ font-size:20px; }
+        .page-head h2::after{ margin-top:5px; width:40px; }
+        .page-head p{ font-size:13.5px; line-height:1.4; }
+        .btn-main{ min-height:50px; font-size:16.5px; margin-top:10px; }
+        .btn-ghost{ min-height:46px; font-size:15px; margin-top:8px; }
+        /* Rail lateral : icones + libelles courts, jamais tronques */
+        .tabbar{
+          width:calc(80px + env(safe-area-inset-left, 0px));
+          padding:10px 8px 10px calc(8px + env(safe-area-inset-left, 0px));
+          border-top:none; border-right:1px solid var(--line);
+          flex-direction:column; justify-content:center; gap:8px;
+        }
+        .tab-btn{ width:100%; min-height:62px; font-size:10.5px; letter-spacing:0; border-radius:14px; gap:3px; padding:6px 2px; white-space:normal; word-break:break-word; }
+        .tab-btn .t-ic svg{ width:20px; height:20px; }
+        /* Connexion */
+        #screen-login.active{ display:grid; grid-template-columns:1.1fr 1fr; gap:14px; align-items:stretch; overflow:hidden; }
+        #screen-login .login-hero{ margin:0; height:100%; }
+        #screen-login .login-hero img{ height:100%; min-height:0; }
+        #screen-login .login-card{ margin:0; align-self:center; padding:14px 16px; }
+        #screen-login .login-input{ min-height:52px; }
+        /* Accueil : visuel a gauche, actions a droite, gestes en bande */
+        #screen-home.active{ display:grid; grid-template-columns:5fr 6fr; gap:8px 14px; align-items:start; overflow-y:auto; }
+        #screen-home .hero{ grid-column:1; grid-row:1 / span 4; margin:0; height:100%; min-height:236px; }
+        #screen-home .hero img{ height:100%; min-height:236px; }
+        #screen-home .hero-text h1{ font-size:26px; }
+        #screen-home .hero-text p{ font-size:12.5px; }
+        #screen-home .pilot-line{ grid-column:2; margin:0 2px; font-size:13.5px; }
+        #screen-home .wallet-pill{ grid-column:2; min-height:54px; margin:0; padding:7px 12px 7px 8px; }
+        #screen-home .wallet-pill .wp-value{ font-size:20px; }
+        #screen-home .coin-ic{ width:38px; height:38px; flex-basis:38px; font-size:17px; }
+        #screen-home .big-play{ grid-column:2; min-height:70px; margin:0; padding:10px 12px; }
+        #screen-home .big-play .bp-title{ font-size:19px; }
+        #screen-home .big-play .bp-sub{ font-size:12.5px; }
+        #screen-home .link-row{ grid-column:2; margin:0; }
+        #screen-home .link-row button{ min-height:44px; font-size:13.5px; }
+        #screen-home .howto{ grid-column:1 / -1; margin:2px 0 0; padding:10px 14px; display:grid; grid-template-columns:repeat(4,1fr); gap:4px 14px; }
+        #screen-home .howto h2{ grid-column:1 / -1; font-size:15px; margin:0 0 2px; }
+        #screen-home .step{ padding:4px 0; gap:8px; }
+        #screen-home .step + .step{ border-top:none; }
+        #screen-home .step .st-num{ flex-basis:26px; width:26px; height:26px; font-size:13px; }
+        #screen-home .step .st-title{ font-size:12.5px; }
+        #screen-home .step .st-sub{ font-size:11.5px; line-height:1.35; }
+        #screen-home .note{ grid-column:1 / -1; font-size:12px; padding:0; }
+        /* Mode de course */
+        #screen-playmode.active{ display:grid; grid-template-columns:1fr 1fr; gap:10px; align-content:start; }
+        #screen-playmode .page-head{ grid-column:1 / -1; }
+        #screen-playmode .mode-card{ margin:0; padding:14px; }
+        /* Epreuves : cartes compactes, texte borne a 3 lignes */
+        #screen-modes.active{ display:grid; grid-template-columns:1fr 1fr; gap:10px; align-content:start; }
+        #screen-modes .page-head, #screen-modes .mode-group{ grid-column:1 / -1; }
+        #screen-modes .mode-group{ margin:6px 2px 0; font-size:14px; }
+        #screen-modes .mode-card{ margin:0; padding:12px 14px; }
+        #screen-modes .mode-card .md-name{ font-size:16.5px; }
+        #screen-modes .mode-card .md-sub{ font-size:12.5px; line-height:1.4; display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical; overflow:hidden; }
+        #screen-modes .mode-card .md-meta{ margin-top:7px; font-size:12px; gap:6px 10px; }
+        /* Voitures, garage, transport : cartes horizontales compactes */
+        #screen-cars #cars-list, #screen-transport #transport-list{ display:flex; flex-direction:column; gap:10px; }
+        #screen-garage .car-card, #screen-cars .car-card, #screen-transport .car-card{ display:flex; margin-top:0; }
+        #screen-garage .car-card .cc-img, #screen-cars .car-card .cc-img, #screen-transport .car-card .cc-img{ flex:0 0 32%; }
+        #screen-garage .car-card .cc-img img, #screen-cars .car-card .cc-img img{ height:100%; min-height:132px; }
+        #screen-transport .tv-head{ padding:10px 14px; }
+        #screen-garage .car-card .cc-body, #screen-cars .car-card .cc-body, #screen-transport .car-card .cc-body{ flex:1; min-width:0; padding:10px 14px 12px; }
+        #screen-garage .car-card .cc-name, #screen-cars .car-card .cc-name, #screen-transport .car-card .cc-name{ font-size:18px; }
+        #screen-garage .car-card .cc-desc, #screen-cars .car-card .cc-desc, #screen-transport .car-card .cc-desc{ font-size:12.5px; margin-top:4px; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
+        #screen-garage .car-card .stat-row, #screen-cars .car-card .stat-row, #screen-transport .car-card .stat-row{ margin-top:5px; }
+        #screen-garage .car-card .cc-action, #screen-cars .car-card .cc-action, #screen-transport .car-card .cc-action{ min-height:44px; margin-top:9px; font-size:15px; }
+        #screen-garage .atelier{ margin-top:10px; padding-top:8px; }
+        #screen-garage .atelier .at-label{ margin:8px 0 5px; }
+        #screen-garage .swatch{ width:32px; height:32px; }
+        #screen-garage .chip{ min-height:38px; padding:7px 11px; }
+        /* Circuits : pas de bandeau image, pastilles en 2 colonnes */
+        #screen-circuits .strip{ display:none; }
+        #screen-circuits .tour-banner{ margin:4px 0 2px; padding:10px 14px; }
+        #screen-circuits .tour-banner .tb-badge{ margin-top:6px; }
+        #screen-circuits #circuit-list{ display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:8px; }
+        #screen-circuits .circuit-pill{ margin:0; min-height:56px; padding:8px 11px; gap:10px; }
+        #screen-circuits .cp-dot{ width:38px; height:38px; flex-basis:38px; font-size:12.5px; }
+        #screen-circuits .cp-city{ font-size:16px; }
+        #screen-circuits .cp-meta{ display:none; }
+        #screen-circuits .circuit-pill.playable .cp-meta{ display:block; font-size:11.5px; }
+        #screen-circuits .rules{ margin:12px 0 4px; padding:14px 16px; }
+        /* Portefeuille */
+        #screen-wallet.active{ display:grid; grid-template-columns:5fr 6fr; gap:0 14px; align-items:start; }
+        #screen-wallet .page-head{ grid-column:1 / -1; }
+        #screen-wallet .balance-card{ grid-column:1; grid-row:2 / span 8; margin-top:4px; padding:14px 16px; }
+        #screen-wallet .balance-card .bc-value{ font-size:32px; }
+        #screen-wallet .section-title{ grid-column:2; margin-top:6px; font-size:16px; }
+        #screen-wallet .section-sub{ grid-column:2; font-size:12.5px; }
+        #screen-wallet .mm-row{ grid-column:2; margin-top:7px; min-height:46px; padding:7px 11px; }
+        #screen-wallet .mm-badge{ width:34px; height:34px; flex-basis:34px; }
+        #screen-wallet #history-list{ grid-column:1 / -1; }
+        /* Test d'inclinaison : scene a gauche, actions a droite */
+        #screen-tiltcheck.active{ display:grid; grid-template-columns:1.25fr 1fr; gap:6px 14px; align-items:start; overflow:hidden; }
+        #screen-tiltcheck .page-head{ grid-column:1 / -1; }
+        #screen-tiltcheck .tilt-stage{ margin:0; padding:12px 14px; }
+        #screen-tiltcheck .tilt-stage .ts-road{ height:104px; margin-bottom:8px; }
+        #screen-tiltcheck #test-car{ width:118px; margin-bottom:8px; }
+        #screen-tiltcheck .tc-status{ font-size:13.5px; margin-top:4px; }
+        #screen-tiltcheck .tilt-actions{ align-self:center; }
+        /* Resultat */
+        #screen-result.active{ display:grid; grid-template-columns:1fr 1fr; gap:0 14px; align-items:start; }
+        #screen-result .result-hero{ grid-column:1; padding:4px 6px 0; }
+        #screen-result .result-hero h2{ font-size:23px; }
+        #screen-result .res-stars{ grid-column:1; margin-top:6px; }
+        #screen-result .res-stars svg{ width:28px; height:28px; }
+        #screen-result .reward-card{ grid-column:1; margin-top:8px; padding:10px 14px; }
+        #screen-result .reward-card .rw-value{ font-size:30px; }
+        #screen-result .breakdown{ grid-column:2; grid-row:1 / span 3; margin-top:4px; padding:2px 14px; }
+        #screen-result .breakdown .bd-row{ padding:7px 0; font-size:14px; }
+        #screen-result #btn-again{ grid-column:2; }
+        #screen-result #btn-to-garage, #screen-result #btn-to-circuits{ grid-column:1; }
+        #screen-result #btn-to-wallet{ grid-column:2; }
+        /* Course : plein ecran utile, inchange dans son rendu */
+        #screen-game.active{ overflow:hidden; }
+        #screen-game .game-wrap{ margin:0 4px; }
+        #screen-game .game-gl{ height:calc(100dvh - 16px); }
+      }
+      /* Tres petit paysage (360 px de haut) : on serre encore un cran */
+      @media (orientation: landscape) and (max-height: 380px){
+        #screen-home .hero, #screen-home .hero img{ min-height:200px; }
+        #screen-home .howto .step .st-sub{ display:none; }
+        #screen-home .howto{ padding:8px 12px; }
+        .tab-btn{ min-height:56px; }
+      }
+    
+      /* ---------- Correctifs releves sur captures 932x430 / 844x390 ----------
+         Les grilles paysage comprimaient les cartes (texte coupe) : lignes
+         en hauteur naturelle, defilement interne si besoin. Libelle
+         Portefeuille en une ligne, carte JOUER sans debordement. */
+      @media (orientation: landscape) and (max-height: 700px){
+        .tabbar{ width:calc(90px + env(safe-area-inset-left, 0px)); }
+        body{ padding-left:calc(90px + env(safe-area-inset-left, 0px)); }
+        body.in-game{ padding-left:0; }
+        .tab-btn{ font-size:10px; white-space:nowrap; overflow:hidden; }
+        #screen-home.active, #screen-modes.active, #screen-playmode.active,
+        #screen-wallet.active, #screen-result.active{ grid-auto-rows:max-content; align-content:start; }
+        #screen-home .big-play .bp-sub{ display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
+        #screen-home .link-row button{ white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+        #screen-home .howto .step .st-sub{ display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical; overflow:hidden; }
+        #screen-home .note{ display:none; }
+        #screen-circuits .circuit-pill.playable .cp-meta{ display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical; overflow:hidden; }
+        #screen-cars .car-card .cc-body, #screen-transport .car-card .cc-body{ display:block; }
+      }
+
+      @media (orientation: landscape) and (max-height: 700px){
+        #screen-home .hero, #screen-home .hero img{ min-height:212px; }
+        #screen-home .howto .step .st-title{ display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
+      }
+</style>
+
   </head>
   <body>
     <div class="app">
@@ -539,7 +836,7 @@
           <div class="lh-text">
             <div class="lh-kicker">Championnat Terres &amp; Pistes</div>
             <h1>Course<br />d'Afrique <span>4x4</span></h1>
-            <p>Le championnat africain de 4x4, sur les vraies routes de Kinshasa : du Boulevard du 30 Juin à Ndjili, le long du fleuve Congo.</p>
+            <p>Kinshasa au coucher du soleil, du Boulevard du 30 Juin à Ndjili.</p>
           </div>
         </div>
         <div class="login-card">
@@ -557,7 +854,7 @@
           <span class="hero-chip">KINSHASA · <b>RD CONGO</b></span>
           <div class="hero-text">
             <h1>Course<br />d'Afrique <span>4x4</span></h1>
-            <p>Championnat Terres &amp; Pistes. La vraie Kinshasa en 3D : le fleuve Congo, le Stade des Martyrs, la Tour de l'Échangeur de Limete, le marché de Ndjili.</p>
+            <p>Terres &amp; Pistes · Kinshasa en 3D, le long du fleuve Congo.</p>
           </div>
         </div>
         <div class="pilot-line"><span class="pl-badge">Pilote</span><span>Bon retour, <b id="home-pilot">Pilote</b></span></div>
@@ -575,7 +872,7 @@
           <span class="bp-flag">RD<br />CONGO</span>
           <span class="bp-main">
             <span class="bp-title">Au départ</span><br />
-            <span class="bp-sub">Choisis ton mode, ton épreuve, puis ton 4x4. Record Kinshasa : <span id="home-best">aucun</span></span>
+            <span class="bp-sub">Mode, épreuve, puis 4x4. Record Kinshasa : <span id="home-best">aucun</span></span>
           </span>
           <span class="bp-cta"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 1.5v13l11-6.5z"/></svg>JOUER</span>
         </button>
@@ -591,7 +888,7 @@
             <span class="st-num">1</span>
             <div>
               <div class="st-title">Un seul mode de conduite : l'inclinaison</div>
-              <div class="st-sub">Penche ton téléphone à gauche ou à droite pour tourner. Avant chaque départ, un écran de test vérifie ton capteur en direct : pas de mesure reçue, pas de départ.</div>
+              <div class="st-sub">Penche le téléphone pour tourner. Le capteur est testé avant chaque départ.</div>
             </div>
           </div>
           <div class="step">
@@ -605,14 +902,14 @@
             <span class="st-num">3</span>
             <div>
               <div class="st-title">Ramasse les pièces A</div>
-              <div class="st-sub">+10 AfriCoins par pièce. Évite taxis jaunes, motos-livraisons et nids-de-poule : chaque choc coûte 6 à 15 A, selon la robustesse de ton 4x4.</div>
+              <div class="st-sub">+10 A par pièce. Chaque choc coûte 6 à 15 A.</div>
             </div>
           </div>
           <div class="step">
             <span class="st-num">4</span>
             <div>
               <div class="st-title">Surveille ton carburant</div>
-              <div class="st-sub">En course, l'écran ne montre que l'essentiel : ta voiture, la route, les pédales et la jauge de carburant. Les chocs usent ton 4x4 en coulisses ; l'état se vérifie aux stations de Limete et de Ndjili, où le plein et la révision se paient sur tes gains. Réservoir vide ou casse, la course s'arrête.</div>
+              <div class="st-sub">Jauge en course, plein et révision aux stations de Limete et Ndjili, payés sur tes gains.</div>
             </div>
           </div>
         </div>
@@ -641,7 +938,7 @@
       <section class="screen" id="screen-modes">
         <div class="page-head">
           <h2>Choisis ton épreuve</h2>
-          <p>Deux façons de gagner des AfriCoins à Kinshasa : les championnats, et les missions de transport payées par mobile money. Tout se joue sur la même boucle : Gombe, Limete, la route de Matadi, Ndjili — embouteillages, taxis jaunes, motos-livraisons et routes dégradées compris.</p>
+          <p>Championnats ou missions de transport payées par mobile money, sur la boucle Gombe · Limete · Ndjili.</p>
         </div>
         <h3 class="mode-group">Les championnats<small>Trois championnats Terres &amp; Pistes : la prime de rapidité et les pièces paient tes AfriCoins.</small></h3>
         <button class="mode-card" data-mode="traversee" type="button">
@@ -662,12 +959,12 @@
         <h3 class="mode-group">Les missions de transport<small>Le travail de Kinshasa : tu prends en charge, tu livres, tu es payé à l'arrivée par mobile money.</small></h3>
         <button class="mode-card" data-mode="marche" type="button">
           <span class="md-top"><span class="md-name">Livraison de colis et marchandises</span><span class="md-tag">Transport</span></span>
-          <div class="md-sub">Prends le colis au Marché Central (ralentis au point de chargement, en début de parcours), puis livre-le à Ndjili, à l'autre bout de la ville. Véhicule dédié : un fourgon compact, choisi à l'étape suivante dans la sélection transport. Embouteillages de Limete, nids-de-poule et latérite sur la route ; livré sous 1:35.0, la course te paie +120 A par mobile money.</div>
+          <div class="md-sub">Colis au Marché Central, livraison à Ndjili. Fourgon compact choisi à l'étape suivante. Livré sous 1:35.0 : +120 A par mobile money.</div>
           <div class="md-meta"><span>Distance <b>3,2 km</b></span><span>Trafic <b>dense</b></span><span>Objectif <b>1:35.0</b></span><span>Paiement <b>+120 A · mobile money</b></span></div>
         </button>
         <button class="mode-card" data-mode="taxi" type="button">
           <span class="md-top"><span class="md-name">Taxi · Transport de personnes</span><span class="md-tag">Transport</span></span>
-          <div class="md-sub">Des passagers t'attendent à la Gare Centrale, sur le boulevard (ralentis au point de prise en charge). Dépose-les à l'aéroport de Ndjili avant 1:40.0, à travers les bouchons de l'heure de pointe : la course est payée +130 A par mobile money, pourboire compris si tu arrives à l'heure. Véhicule dédié : un fourgon compact type Vito en version sièges, ou un mini-bus compact chinois ou africain, et sa ligne, choisis à l'étape suivante dans la sélection transport.</div>
+          <div class="md-sub">Passagers à la Gare Centrale, dépose à l'aéroport de Ndjili avant 1:40.0. Fourgon ou mini-bus et ligne choisis à l'étape suivante. +130 A par mobile money.</div>
           <div class="md-meta"><span>Distance <b>3,2 km</b></span><span>Trafic <b>heure de pointe</b></span><span>Objectif <b>1:40.0</b></span><span>Paiement <b>+130 A · mobile money</b></span></div>
         </button>
       </section>
@@ -676,7 +973,7 @@
       <section class="screen" id="screen-cars">
         <div class="page-head">
           <h2>Choisis ta voiture</h2>
-          <p>Quatre 4x4 du championnat, du pick-up de raid au blindé de luxe. Trois sont à toi dès le départ, déjà taillés pour la course ; la Panthère de Kin se débloque avec les AfriCoins gagnés en course. Solde : <b><span id="cars-balance">0</span> A</b></p>
+          <p>Quatre 4x4, trois offerts au départ. La Panthère de Kin se débloque en AfriCoins. Solde : <b><span id="cars-balance">0</span> A</b></p>
         </div>
         <div id="cars-list"></div>
         <button class="btn-main" id="btn-to-atelier" type="button">Passer au garage · <span id="atelier-car-name">Scout du Kalahari</span></button>
@@ -697,7 +994,7 @@
       <section class="screen" id="screen-garage">
         <div class="page-head">
           <h2>Le garage · Atelier</h2>
-          <p>Dernière étape avant le départ : personnalise ton 4x4. Chaque élément de l'atelier se débloque en AfriCoins et reste acquis pour cette voiture. Solde : <b><span id="garage-balance">0</span> A</b></p>
+          <p>Personnalise ton 4x4 : chaque élément se débloque en AfriCoins et reste acquis. Solde : <b><span id="garage-balance">0</span> A</b></p>
         </div>
         <div id="garage-detail"></div>
         <button class="btn-main" id="btn-launch" type="button">Inclinaison, puis départ · <span id="launch-mode">Traversée Express</span></button>
@@ -773,7 +1070,7 @@
       <section class="screen" id="screen-tiltcheck">
         <div class="page-head">
           <h2>Teste ton inclinaison</h2>
-          <p>La direction se fait uniquement en penchant le téléphone, comme un volant. Active le capteur, puis penche à gauche et à droite : le 4x4 ci-dessous doit réagir en direct. Le départ ne s'ouvre qu'après une vraie mesure reçue du capteur.</p>
+          <p>Active le capteur, penche à gauche et à droite : le 4x4 doit réagir en direct. Pas de mesure, pas de départ.</p>
         </div>
         <div class="tilt-stage">
           <div class="ts-road">
@@ -952,7 +1249,7 @@
       var TRANSPORT = {
         taxi: {
           title: "Ton fourgon passagers et ta ligne",
-          sub: "Le transport de personnes ne se fait pas en 4x4 de championnat : tu conduis un fourgon compact type Vito, en version sièges — le même genre de véhicule que pour les colis, aménagé pour les passagers — ou l'un des mini-bus compacts chinois et africains qu'on croise partout à Kinshasa. Choisis ton modèle et ta ligne ; les passagers paient par mobile money, et tu gagnes à chaque course de ligne terminée.",
+          sub: "Fourgon compact type Vito en version sièges, ou mini-bus compact chinois ou africain. Choisis ton modèle et ta ligne : paiement par mobile money à chaque course terminée.",
           vehicles: [
             { id:"vito-voyageur", name:"Vito Voyageur", type:"Fourgon compact type Vito · version sièges · 9 places", paint:0xd8d3c8, scale:1.08,
               line:"Ligne 1 · Gombe — Ndjili", itin:"Boulevard du 30 Juin · Limete · Matete · Ndjili",
@@ -970,7 +1267,7 @@
         },
         marche: {
           title: "Ton fourgon de livraison",
-          sub: "La livraison de colis et marchandises ne se fait pas en 4x4 de championnat : tu conduis un fourgon compact, type Vito en version cargo — le même genre de véhicule que pour les personnes, sans les sièges — ou l'un des fourgons compacts chinois répandus à Kinshasa. Pas de gros Sprinter, trop large pour les rues et les embouteillages, et pas de moto. Choisis ton fourgon ; le paiement arrive par mobile money à la livraison.",
+          sub: "Fourgon compact type Vito cargo, ou fourgon compact chinois. Pas de gros Sprinter, pas de moto. Paiement par mobile money à la livraison.",
           vehicles: [
             { id:"vito-cargo", name:"Vito Cargo", type:"Fourgon compact type Vito · version cargo", paint:0xe86a1e, scale:1.05,
               line:"Charge utile · 800 kg", itin:"Marché Central → Ndjili",
