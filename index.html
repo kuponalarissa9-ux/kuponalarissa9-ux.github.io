@@ -938,6 +938,61 @@
         .tv-show svg{ width:128px; height:70px; flex-basis:128px; }
       }
     </style>
+    <style id="design-v18">
+      /* ============ V18 : accueil plein écran, direction sans retard ============
+         1. L'affiche d'accueil couvre TOUT l'écran (portrait et paysage) :
+            image en fond plein cadre, titre et phrase posés dessus, bouton
+            « Continuer » au centre, par-dessus l'image. Aucune carte, aucun vide.
+         2. Test d'inclinaison : aucun lissage d'affichage, la jauge et le
+            4x4 de test suivent le capteur à l'image près. */
+      #screen-welcome.active{
+        position:fixed; inset:0; z-index:120; display:block; overflow:hidden;
+        background:#180d08;
+      }
+      #screen-welcome .welcome-hero{
+        position:absolute; inset:0; margin:0; height:auto; min-height:0;
+        border:none; border-radius:0; box-shadow:none;
+      }
+      #screen-welcome .welcome-hero img{
+        position:absolute; inset:0; width:100%; height:100% !important; min-height:0;
+        object-fit:cover; object-position:center 42%;
+      }
+      #screen-welcome .welcome-hero::after{
+        background:linear-gradient(180deg, rgba(24,9,3,.38) 0%, rgba(24,9,3,0) 30%, rgba(24,9,3,.10) 52%, rgba(24,9,3,.55) 100%);
+      }
+      #screen-welcome .hero-chip{
+        top:calc(14px + env(safe-area-inset-top, 0px)); left:16px;
+      }
+      #screen-welcome .hero-text{
+        top:calc(64px + env(safe-area-inset-top, 0px)); bottom:auto;
+        left:20px; right:20px;
+      }
+      #screen-welcome .hero-text h1{
+        font-size:clamp(40px, 11.5vw, 64px); line-height:.98; margin:0 0 10px;
+      }
+      #screen-welcome .hero-text p{
+        font-size:clamp(15px, 4.2vw, 18px); max-width:36ch;
+      }
+      #screen-welcome .welcome-cta{
+        position:absolute; left:50%; top:58%; transform:translate(-50%,-50%);
+        z-index:5; margin:0; width:min(78vw, 340px); min-height:70px;
+        border-radius:999px; font-size:22px; letter-spacing:.02em;
+        background:linear-gradient(180deg,#f07d1e 0%,#dd5410 55%,#b93a0c 100%);
+        color:#fff7ea; border:1.5px solid rgba(255,233,196,.65);
+        box-shadow:0 16px 34px rgba(10,3,0,.55), inset 0 1.5px 0 rgba(255,255,255,.4);
+      }
+      #screen-welcome .welcome-cta:active{ transform:translate(-50%,-50%) scale(.97); }
+      @media (orientation: landscape){
+        #screen-welcome .hero-text{ top:calc(40px + env(safe-area-inset-top, 0px)); max-width:58%; }
+        #screen-welcome .hero-text h1{ font-size:clamp(34px, 7.5vw, 52px); }
+        #screen-welcome .welcome-cta{ top:64%; width:min(44vw, 340px); }
+        #screen-welcome .welcome-hero img{ object-position:center 55%; }
+      }
+      /* Direction : réponse à l'image près, sans transition qui traîne */
+      #test-car{ transition:none !important; will-change:transform; }
+      .tm-dot{ transition:none !important; }
+      .wheel{ transition:none !important; }
+    </style>
 
   </head>
   <body>
@@ -2523,9 +2578,12 @@
         G.playerX -= pSeg.curve * speedRatio * dt * 0.62;
         if (G.playerX > 1.7) G.playerX = 1.7;
         if (G.playerX < -1.7) G.playerX = -1.7;
-        G.steerVis += (steer - G.steerVis) * Math.min(1, dt * 9);
+        /* Visuel de direction quasi direct : le volant, le roulis et la
+           caméra suivent la consigne dans la même image ou presque
+           (convergence en ~2 images au lieu d'une longue traîne). */
+        G.steerVis += (steer - G.steerVis) * Math.min(1, dt * 30);
         if (wheelEl) wheelEl.style.transform = "rotate(" + (G.steerVis * 135) + "deg)";
-        G.tilt += ((steer * 0.05 + pSeg.curve * speedRatio * 0.03) - G.tilt) * Math.min(1, dt * 7);
+        G.tilt += ((steer * 0.05 + pSeg.curve * speedRatio * 0.03) - G.tilt) * Math.min(1, dt * 20);
 
         G.distance += (G.speed / 3.6) * dt;
         G.time += dt;
@@ -3725,65 +3783,193 @@
         drawNumberPlates(cu);
       }
 
-      function buildTrafficCar(colorHex, isTaxi){
+      /* Ombre de contact douce sous chaque véhicule de la circulation :
+         elle plaque la carrosserie au sol même quand le soleil rasant
+         projette l'ombre réelle très loin. */
+      function groundShadowBlob(w, d){
+        var geo = new THREE.CircleGeometry(1, 20); geo.rotateX(-Math.PI / 2);
+        var m = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color: 0x140702, transparent: true, opacity: 0.34, depthWrite: false }));
+        m.scale.set(w / 2 + 0.25, 1, d / 2 + 0.3);
+        m.position.y = 0.02;
+        return m;
+      }
+
+      /* Circulation reconstruite au niveau de détail de la voiture joueur :
+         trois silhouettes (berline, SUV 4x4, pick-up), peinture vernie qui
+         accroche l'environnement, vitres séparées par montants, roues
+         complètes à crampons et rayons, plaques, échappement, rétroviseurs,
+         poignées, baguettes latérales, ombre de contact au sol.
+         variant : 0 = berline, 1 = SUV, 2 = pick-up. */
+      function buildTrafficCar(colorHex, isTaxi, variant){
+        variant = variant || 0;
         var car = new THREE.Group();
-        var body = new THREE.MeshPhysicalMaterial({ color: colorHex, roughness: 0.34, metalness: 0.08, clearcoat: 0.8, clearcoatRoughness: 0.3 });
-        var glass = new THREE.MeshPhysicalMaterial({ color: 0x24384e, roughness: 0.1, metalness: 0.15, clearcoat: 1, clearcoatRoughness: 0.1 });
+        var body = new THREE.MeshPhysicalMaterial({ color: colorHex, roughness: 0.3, metalness: 0.08, clearcoat: 0.9, clearcoatRoughness: 0.24 });
+        body.envMapIntensity = 1.25;
+        var bodyDark = new THREE.MeshPhysicalMaterial({ color: new THREE.Color(colorHex).multiplyScalar(0.68), roughness: 0.38, metalness: 0.08, clearcoat: 0.6, clearcoatRoughness: 0.3 });
+        var glass = new THREE.MeshPhysicalMaterial({ color: 0x22364c, roughness: 0.08, metalness: 0.15, clearcoat: 1, clearcoatRoughness: 0.08 });
+        glass.envMapIntensity = 1.5;
+        var trim = new THREE.MeshLambertMaterial({ color: 0x22252a });
+        var chrome = new THREE.MeshStandardMaterial({ color: 0xb9bec5, roughness: 0.3, metalness: 0.7 });
         var tireMat = new THREE.MeshStandardMaterial({ color: 0x1b1b1e, roughness: 0.92, metalness: 0 });
         var hubMat = new THREE.MeshStandardMaterial({ color: 0xb9bec5, roughness: 0.35, metalness: 0.65 });
-        car.add(rbox(1.9, 0.62, 4.3, 0.17, body, 0, 0.62, 0));
-        car.add(rbox(1.72, 0.56, 2.1, 0.15, glass, 0, 1.18, 0.1));
-        car.add(rbox(1.76, 0.1, 2.16, 0.05, body, 0, 1.5, 0.1));
+        var tail = new THREE.MeshStandardMaterial({ color: 0x8c1608, emissive: 0xd92312, emissiveIntensity: 0.55 });
+        var headMat2 = new THREE.MeshStandardMaterial({ color: 0xfff2cf, emissive: 0xffedb8, emissiveIntensity: 0.75 });
+        var plateMat = new THREE.MeshLambertMaterial({ color: 0xf4f1e8 });
+        var isSUV = variant === 1, isPickup = variant === 2;
+        var bodyH = isSUV ? 0.78 : 0.62, bodyY = isSUV ? 0.72 : 0.62;
+        car.add(groundShadowBlob(2.1, 4.5));
+        /* Caisse et bas de caisse */
+        car.add(rbox(1.9, bodyH, 4.3, 0.16, body, 0, bodyY, 0));
+        car.add(rbox(1.94, 0.26, 4.34, 0.08, trim, 0, 0.3, 0));
+        /* Capot légèrement plongeant et calandre */
+        var hood = rbox(1.8, 0.14, 1.05, 0.06, body, 0, bodyY + bodyH / 2 - 0.02, -1.62);
+        hood.rotation.x = 0.06;
+        car.add(hood);
+        car.add(box(1.06, 0.2, 0.06, trim, 0, 0.66, -2.16));
+        car.add(box(0.32, 0.15, 0.05, headMat2, -0.68, 0.74, -2.16));
+        car.add(box(0.32, 0.15, 0.05, headMat2, 0.68, 0.74, -2.16));
+        car.add(box(0.18, 0.07, 0.05, new THREE.MeshStandardMaterial({ color: 0xd97b16, emissive: 0x9a5200, emissiveIntensity: 0.4 }), -0.95, 0.74, -2.15));
+        car.add(box(0.18, 0.07, 0.05, new THREE.MeshStandardMaterial({ color: 0xd97b16, emissive: 0x9a5200, emissiveIntensity: 0.4 }), 0.95, 0.74, -2.15));
+        /* Feux arrière pleine largeur partielle, plaque et échappement */
+        car.add(box(0.34, 0.16, 0.05, tail, -0.68, bodyY + 0.16, 2.16));
+        car.add(box(0.34, 0.16, 0.05, tail, 0.68, bodyY + 0.16, 2.16));
+        car.add(box(0.62, 0.3, 0.05, plateMat, 0, 0.52, 2.18));
+        var exhGeo = new THREE.CylinderGeometry(0.05, 0.05, 0.34, 8); exhGeo.rotateX(Math.PI / 2);
+        var exh = new THREE.Mesh(exhGeo, chrome); exh.position.set(0.72, 0.26, 2.2); car.add(exh);
+        /* Pare-chocs */
+        car.add(rbox(1.94, 0.24, 0.24, 0.1, trim, 0, 0.34, -2.14));
+        car.add(rbox(1.94, 0.24, 0.24, 0.1, trim, 0, 0.34, 2.14));
+        /* Baguette latérale, poignées de portes, bavettes */
+        [-1, 1].forEach(function(sgn){
+          car.add(box(0.03, 0.06, 3.9, bodyDark, sgn * 0.96, 0.62, 0));
+          car.add(box(0.03, 0.05, 0.3, trim, sgn * 0.97, 0.98, -0.25));
+          car.add(box(0.03, 0.05, 0.3, trim, sgn * 0.97, 0.98, 0.75));
+          car.add(box(0.4, 0.26, 0.05, trim, sgn * 0.86, 0.28, 1.62));
+          car.add(box(0.4, 0.26, 0.05, trim, sgn * 0.86, 0.28, -1.62));
+          /* Rétroviseurs : bras, coque couleur caisse, miroir */
+          car.add(rbox(0.12, 0.15, 0.26, 0.04, body, sgn * 1.02, 1.3, -0.92));
+          car.add(box(0.02, 0.11, 0.2, chrome, sgn * 1.09, 1.3, -0.92));
+        });
+        if (isPickup){
+          /* Cabine courte à l'avant, benne ouverte à l'arrière */
+          car.add(rbox(1.74, 0.6, 1.5, 0.14, glass, 0, 1.32, -0.95));
+          car.add(rbox(1.78, 0.1, 1.56, 0.05, body, 0, 1.66, -0.95));
+          [-1, 1].forEach(function(sgn){
+            car.add(box(0.07, 0.58, 0.07, bodyDark, sgn * 0.85, 1.34, -0.28));
+            car.add(box(0.07, 0.58, 0.07, bodyDark, sgn * 0.85, 1.34, -1.62));
+          });
+          /* Benne : ridelles, hayon, fond, chargement (caisses et jerrycan) */
+          car.add(box(0.09, 0.46, 1.9, body, -0.88, 1.06, 1.12));
+          car.add(box(0.09, 0.46, 1.9, body, 0.88, 1.06, 1.12));
+          car.add(box(1.85, 0.46, 0.09, body, 0, 1.06, 2.06));
+          car.add(box(1.7, 0.06, 1.85, trim, 0, 0.86, 1.12));
+          car.add(rbox(0.62, 0.44, 0.62, 0.04, new THREE.MeshLambertMaterial({ color: 0x8a6b42 }), -0.42, 1.12, 1.3));
+          car.add(rbox(0.5, 0.34, 0.5, 0.04, new THREE.MeshLambertMaterial({ color: 0x51606e }), 0.48, 1.07, 0.95));
+          car.add(rbox(0.3, 0.42, 0.22, 0.04, new THREE.MeshLambertMaterial({ color: 0xa3121f }), 0.55, 1.11, 1.62));
+          /* Arceau de benne et pare-buffle */
+          var arcGeo = new THREE.CylinderGeometry(0.045, 0.045, 1.7, 8); arcGeo.rotateZ(Math.PI / 2);
+          var arc = new THREE.Mesh(arcGeo, trim); arc.position.set(0, 1.52, 0.3); car.add(arc);
+          [-0.8, 0.8].forEach(function(ax){
+            var post = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 0.5, 8), trim);
+            post.position.set(ax, 1.28, 0.3); car.add(post);
+          });
+          var bullGeo = new THREE.CylinderGeometry(0.055, 0.055, 1.66, 8); bullGeo.rotateZ(Math.PI / 2);
+          var bull = new THREE.Mesh(bullGeo, chrome); bull.position.set(0, 0.78, -2.3); car.add(bull);
+        } else {
+          /* Habitacle vitré : pare-brise, lunette, vitres latérales
+             séparées par les montants couleur caisse */
+          var cabLen = isSUV ? 2.5 : 2.1, cabY = isSUV ? 1.42 : 1.18, cabZ = isSUV ? -0.1 : 0.1;
+          car.add(rbox(1.72, isSUV ? 0.68 : 0.56, cabLen, 0.15, glass, 0, cabY, cabZ));
+          car.add(rbox(1.78, 0.1, cabLen + 0.08, 0.05, body, 0, cabY + (isSUV ? 0.38 : 0.32), cabZ));
+          [-1, 1].forEach(function(sgn){
+            car.add(box(0.06, isSUV ? 0.62 : 0.5, 0.07, bodyDark, sgn * 0.86, cabY, cabZ - cabLen / 4));
+            car.add(box(0.06, isSUV ? 0.62 : 0.5, 0.07, bodyDark, sgn * 0.86, cabY, cabZ + cabLen / 4));
+          });
+          if (isSUV){
+            /* Rails de toit, marchepieds, roue de secours arrière */
+            car.add(box(0.07, 0.06, 2.2, trim, -0.7, cabY + 0.46, cabZ));
+            car.add(box(0.07, 0.06, 2.2, trim, 0.7, cabY + 0.46, cabZ));
+            car.add(box(0.26, 0.06, 2.6, trim, -1.06, 0.42, 0));
+            car.add(box(0.26, 0.06, 2.6, trim, 1.06, 0.42, 0));
+            var spareGeo = new THREE.CylinderGeometry(0.44, 0.44, 0.24, 16); spareGeo.rotateX(Math.PI / 2);
+            var spare = new THREE.Mesh(spareGeo, tireMat); spare.position.set(-0.45, 1.0, 2.26); spare.castShadow = true; car.add(spare);
+            var capGeo = new THREE.CylinderGeometry(0.2, 0.2, 0.26, 12); capGeo.rotateX(Math.PI / 2);
+            var cap = new THREE.Mesh(capGeo, hubMat); cap.position.set(-0.45, 1.0, 2.26); car.add(cap);
+          }
+        }
         if (isTaxi){
-          car.add(box(1.94, 0.16, 4.34, new THREE.MeshLambertMaterial({ color: 0x141414 }), 0, 0.52, 0));
-          var sign = box(0.8, 0.22, 0.4, new THREE.MeshStandardMaterial({ color: 0xfff3cf, emissive: 0xffc46b, emissiveIntensity: 0.55, roughness: 0.4 }), 0, 1.66, 0.1);
+          car.add(box(1.94, 0.16, 4.34, new THREE.MeshLambertMaterial({ color: 0x141414 }), 0, 0.5, 0));
+          /* Damier de taxi sur les flancs */
+          [-1, 1].forEach(function(sgn){
+            for (var sq = 0; sq < 8; sq++){
+              car.add(box(0.02, 0.13, 0.24, plateMat, sgn * 0.975, sq % 2 ? 0.56 : 0.44, -1.75 + sq * 0.5));
+            }
+          });
+          var sign = box(0.8, 0.22, 0.4, new THREE.MeshStandardMaterial({ color: 0xfff3cf, emissive: 0xffc46b, emissiveIntensity: 0.6, roughness: 0.4 }), 0, (isSUV ? 1.98 : 1.66), 0.1);
           car.add(sign);
         }
-        var tail = new THREE.MeshStandardMaterial({ color: 0x8c1608, emissive: 0xd92312, emissiveIntensity: 0.5 });
-        car.add(box(0.3, 0.16, 0.05, tail, -0.7, 0.78, 2.16));
-        car.add(box(0.3, 0.16, 0.05, tail, 0.7, 0.78, 2.16));
-        /* Détails : pare-chocs arrondis, rétroviseurs, phares, plaque arrière */
-        var bumpMat = new THREE.MeshLambertMaterial({ color: 0x24262b });
-        car.add(rbox(1.94, 0.24, 0.24, 0.1, bumpMat, 0, 0.34, -2.14));
-        car.add(rbox(1.94, 0.24, 0.24, 0.1, bumpMat, 0, 0.34, 2.14));
-        car.add(rbox(0.1, 0.16, 0.26, 0.04, body, -0.99, 1.24, -0.85));
-        car.add(rbox(0.1, 0.16, 0.26, 0.04, body, 0.99, 1.24, -0.85));
-        car.add(box(0.56, 0.26, 0.05, new THREE.MeshLambertMaterial({ color: 0xf4f1e8 }), 0, 0.52, 2.27));
-        var headMat2 = new THREE.MeshStandardMaterial({ color: 0xfff2cf, emissive: 0xffedb8, emissiveIntensity: 0.7 });
-        car.add(box(0.32, 0.15, 0.05, headMat2, -0.68, 0.72, -2.16));
-        car.add(box(0.32, 0.15, 0.05, headMat2, 0.68, 0.72, -2.16));
+        /* Roues complètes : pneu à crampons, épaule bombée, jante à rayons */
+        var wr = isSUV || isPickup ? 0.5 : 0.45, ww = isSUV || isPickup ? 0.38 : 0.34;
         [[-0.95, -1.4], [0.95, -1.4], [-0.95, 1.4], [0.95, 1.4]].forEach(function(wp){
-          var w = wheelMesh(0.45, 0.34, tireMat, hubMat);
-          w.position.set(wp[0], 0.45, wp[1]);
+          var w = wheelMesh(wr, ww, tireMat, hubMat, true);
+          w.position.set(wp[0], wr, wp[1]);
           car.add(w);
         });
         car.visible = false;
         return car;
       }
 
-      /* Fourgon blanc de la circulation, comme celui du modèle validé :
-         caisse haute, grande vitre arrière, feux verticaux, plaque jaune */
+      /* Fourgon type Vito de la circulation, au même niveau de détail :
+         face avant complète (pare-brise incliné, calandre, phares), porte
+         coulissante et son rail, climatiseur de toit, doubles portes
+         arrière vitrées, roues complètes, ombre de contact. */
       function buildTrafficVan(colorHex){
         var van = new THREE.Group();
-        var body = new THREE.MeshPhysicalMaterial({ color: colorHex, roughness: 0.3, metalness: 0.08, clearcoat: 0.85, clearcoatRoughness: 0.28 });
+        var body = new THREE.MeshPhysicalMaterial({ color: colorHex, roughness: 0.28, metalness: 0.08, clearcoat: 0.9, clearcoatRoughness: 0.24 });
+        body.envMapIntensity = 1.25;
         var glass = new THREE.MeshPhysicalMaterial({ color: 0x1d2c3e, roughness: 0.07, metalness: 0.15, clearcoat: 1, clearcoatRoughness: 0.08 });
+        glass.envMapIntensity = 1.5;
+        var trim = new THREE.MeshLambertMaterial({ color: 0x24262b });
         var tireMat = new THREE.MeshStandardMaterial({ color: 0x1b1b1e, roughness: 0.92, metalness: 0 });
         var hubMat = new THREE.MeshStandardMaterial({ color: 0xb9bec5, roughness: 0.35, metalness: 0.65 });
+        van.add(groundShadowBlob(2.2, 4.7));
+        /* Caisse haute et face avant de cabine */
         van.add(rbox(2.02, 1.52, 4.5, 0.14, body, 0, 1.12, 0));
-        van.add(rbox(1.88, 0.62, 0.08, 0.03, glass, 0, 1.52, 2.24));
+        van.add(rbox(1.94, 0.5, 0.5, 0.1, body, 0, 0.62, -2.32));
+        var shield = rbox(1.84, 0.72, 0.07, 0.03, glass, 0, 1.42, -2.18);
+        shield.rotation.x = -0.3;
+        van.add(shield);
+        van.add(box(1.2, 0.18, 0.06, trim, 0, 0.78, -2.56));
+        var headV = new THREE.MeshStandardMaterial({ color: 0xfff2cf, emissive: 0xffedb8, emissiveIntensity: 0.75 });
+        van.add(rbox(0.42, 0.2, 0.06, 0.03, headV, -0.72, 0.92, -2.55));
+        van.add(rbox(0.42, 0.2, 0.06, 0.03, headV, 0.72, 0.92, -2.55));
+        van.add(box(0.56, 0.26, 0.05, new THREE.MeshLambertMaterial({ color: 0xf4f1e8 }), 0, 0.5, -2.58));
+        /* Toit, climatiseur de toit et liseré de caisse */
         van.add(box(1.94, 0.1, 4.54, body, 0, 1.92, 0));
+        van.add(rbox(1.15, 0.15, 1.9, 0.05, new THREE.MeshLambertMaterial({ color: 0xd9d5cc }), 0, 2.03, 0.4));
+        /* Arrière : doubles portes, séparation centrale, vitres, feux verticaux */
+        van.add(rbox(1.88, 0.62, 0.08, 0.03, glass, 0, 1.52, 2.24));
+        van.add(box(0.05, 1.5, 0.04, trim, 0, 1.12, 2.27));
+        van.add(box(0.3, 0.05, 0.04, trim, -0.2, 0.95, 2.27));
+        van.add(box(0.3, 0.05, 0.04, trim, 0.2, 0.95, 2.27));
         var tailV = new THREE.MeshStandardMaterial({ color: 0x8c1608, emissive: 0xd92312, emissiveIntensity: 0.55 });
         van.add(box(0.14, 0.62, 0.06, tailV, -0.9, 1.2, 2.27));
         van.add(box(0.14, 0.62, 0.06, tailV, 0.9, 1.2, 2.27));
-        van.add(box(0.62, 0.3, 0.05, new THREE.MeshLambertMaterial({ color: 0xf2c14e }), 0, 0.78, 2.28));
-        var bumpMat = new THREE.MeshLambertMaterial({ color: 0x24262b });
-        van.add(rbox(2.06, 0.26, 0.24, 0.1, bumpMat, 0, 0.32, 2.2));
-        van.add(rbox(2.06, 0.26, 0.24, 0.1, bumpMat, 0, 0.32, -2.2));
-        van.add(box(0.04, 0.5, 2.6, glass, -1.02, 1.5, 0.3));
-        van.add(box(0.04, 0.5, 2.6, glass, 1.02, 1.5, 0.3));
-        van.add(box(0.05, 1.2, 0.05, bumpMat, 1.02, 1.0, -0.55));
+        van.add(box(0.62, 0.3, 0.05, new THREE.MeshLambertMaterial({ color: 0xf2c14e }), 0, 0.72, 2.28));
+        van.add(rbox(2.06, 0.26, 0.24, 0.1, trim, 0, 0.32, 2.2));
+        van.add(rbox(2.06, 0.26, 0.24, 0.1, trim, 0, 0.32, -2.2));
+        /* Flancs : vitres avant, porte coulissante et son rail, poignées */
+        [-1, 1].forEach(function(sgn){
+          van.add(box(0.04, 0.52, 1.05, glass, sgn * 1.02, 1.48, -1.55));
+          van.add(box(0.03, 0.05, 2.7, trim, sgn * 1.02, 1.06, 0.45));
+          van.add(box(0.03, 0.05, 0.26, trim, sgn * 1.03, 1.02, -0.72));
+          van.add(rbox(0.12, 0.15, 0.26, 0.04, body, sgn * 1.06, 1.32, -1.95));
+        });
+        van.add(box(0.04, 1.28, 0.04, trim, 1.02, 1.05, 0.28));
+        van.add(box(0.04, 0.5, 2.4, glass, -1.02, 1.5, 0.35));
+        /* Roues complètes détaillées */
         [[-0.98, -1.5], [0.98, -1.5], [-0.98, 1.5], [0.98, 1.5]].forEach(function(wp){
-          var w = wheelMesh(0.48, 0.36, tireMat, hubMat);
+          var w = wheelMesh(0.48, 0.36, tireMat, hubMat, true);
           w.position.set(wp[0], 0.48, wp[1]);
           van.add(w);
         });
@@ -3793,6 +3979,7 @@
 
       function buildMoto(v){
         var moto = new THREE.Group();
+        moto.add(groundShadowBlob(0.9, 2.2));
         var colors = [0xd63a2f, 0x2e8b8a, 0xf6b352];
         var bodyMat = new THREE.MeshLambertMaterial({ color: colors[Math.floor(v * 3) % 3] });
         var dark = new THREE.MeshLambertMaterial({ color: 0x181818 });
@@ -3870,9 +4057,11 @@
           stationMeshes.push(stm0);
         }
         var i;
-        for (i = 0; i < 4; i++){ var t = buildTrafficCar(0xf5c518, true); scene3d.add(t); pools.taxi.push(t); }
-        var carColors = [0xc8ccd2, 0x3f6fb5, 0x7a9a4d, 0x8a4a6b, 0xe8e2d4];
-        for (i = 0; i < 5; i++){ var cc = buildTrafficCar(carColors[i], false); scene3d.add(cc); pools.car.push(cc); }
+        for (i = 0; i < 4; i++){ var t = buildTrafficCar(0xf5c518, true, i % 2); scene3d.add(t); pools.taxi.push(t); }
+        /* Circulation variée : berlines, SUV et pick-ups se succèdent,
+           chacun avec sa silhouette propre (voir buildTrafficCar). */
+        var carColors = [0xc8ccd2, 0x3f6fb5, 0xd06a1e, 0x7a9a4d, 0x8a4a6b, 0xe8e2d4];
+        for (i = 0; i < 6; i++){ var cc = buildTrafficCar(carColors[i], false, i % 3); scene3d.add(cc); pools.car.push(cc); }
         var vanColors = [0xf2f0ea, 0xd9d5cc, 0xe8e2d4];
         for (i = 0; i < 3; i++){ var vn = buildTrafficVan(vanColors[i]); scene3d.add(vn); pools.van.push(vn); }
         for (i = 0; i < 4; i++){ var mo = buildMoto(i / 4 + 0.1); scene3d.add(mo); pools.moto.push(mo); }
@@ -4122,10 +4311,13 @@
         }
         if (tc) tc.style.transform = "rotate(" + ((tilt.value || 0) * 13) + "deg) translateX(" + ((tilt.value || 0) * 30) + "px)";
       }
+      /* Le texte d'état se rafraîchit tranquillement ; le mouvement du
+         4x4 de test, lui, est piloté directement par l'événement capteur
+         (voir onOrient), sans attendre ce minuteur. */
       setInterval(function(){
         var sc = $("screen-tiltcheck");
         if (sc && sc.classList.contains("active")) syncTiltCheck();
-      }, 70);
+      }, 200);
       function tiltBlocked(msg){
         tilt.status = "blocked";
         tilt.value = 0;
@@ -4158,11 +4350,20 @@
           }
         }
         if (tilt.status !== "on"){ tilt.value = 0; return; }
+        /* Réponse directe, sans lissage : zone morte minimale (1°) et
+           braquage complet dès ~14° d'inclinaison, pour qu'un petit angle
+           donne déjà une réponse nette et que la voiture suive le
+           téléphone en temps réel, sans inertie molle. La valeur est
+           écrite telle quelle, à chaque mesure du capteur. */
         var v = raw - tilt.neutral;
-        var dz = 3.5, range = 19;
+        var dz = 1.0, range = 13;
         var t = Math.abs(v) < dz ? 0 : (v - Math.sign(v) * dz) / range;
         tilt.value = Math.max(-1, Math.min(1, t));
         tiltDot.style.left = (50 + tilt.value * 44) + "%";
+        /* Le 4x4 de l'écran de test bouge dans le même événement capteur,
+           pas au prochain rafraîchissement d'interface. */
+        var tcNow = $("test-car");
+        if (tcNow) tcNow.style.transform = "rotate(" + (tilt.value * 13) + "deg) translateX(" + (tilt.value * 30) + "px)";
       }
       function armWatchdog(){
         clearTimeout(tilt.timer);
