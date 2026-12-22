@@ -1128,6 +1128,27 @@
       .overlay-msg .om-big{ color:#fef08a; }
       .rotate-note{ background:#e0f2fe; color:#17323e; }
       .rotate-note .rn-big{ color:#0284c7; }
+    
+      /* ---------- Emplacements publicitaires (modele gratuit, 22 dec. 2026) ----------
+         Pauses naturelles uniquement : accueil, resultats, garage.
+         Jamais pendant une course. Emplacements en attente d'un reseau
+         publicitaire reel, presentes comme les canaux « Bientot ». */
+      .ad-slot{
+        margin-top:14px; padding:12px 16px;
+        border:2px dashed var(--line); border-radius:16px;
+        background:var(--card2); color:var(--ink-soft);
+        display:flex; align-items:center; gap:12px;
+      }
+      .ad-slot .ad-tag{
+        font-size:11px; font-weight:800; letter-spacing:.08em; text-transform:uppercase;
+        color:var(--locked); border:2px solid var(--line); border-radius:999px;
+        padding:5px 10px; white-space:nowrap; background:var(--card);
+      }
+      .ad-slot .ad-txt{ flex:1; font-size:13.5px; font-weight:600; line-height:1.4; }
+      .ad-slot .ad-soon{
+        font-size:12.5px; font-weight:800; color:var(--locked);
+        border:2px solid var(--line); padding:8px 12px; border-radius:999px; white-space:nowrap;
+      }
     </style>
 
   </head>
@@ -1141,7 +1162,7 @@
           <span class="hero-chip">CHAMPIONNAT <b>TERRES &amp; PISTES</b></span>
           <div class="hero-text">
             <h1>Course<br />d'Afrique <span>4x4</span></h1>
-            <p>Un continent entier à traverser au volant de ton 4x4, des pistes du Sahel aux avenues de la côte, sous le ciel bleu.</p>
+            <p>Un continent entier à traverser au volant de ton 4x4. Jeu 100 % gratuit.</p>
           </div>
         </div>
         <button class="btn-main welcome-cta" id="btn-welcome" type="button">Continuer</button>
@@ -1232,6 +1253,12 @@
           <button id="home-garage" type="button">Mon 4x4 · <b id="home-car-name">Scout du Kalahari</b> <span>›</span></button>
         </div>
 
+        <div class="ad-slot" role="note" aria-label="Emplacement publicitaire">
+          <span class="ad-tag">Publicité</span>
+          <span class="ad-txt">Course d'Afrique 4x4 est 100 % gratuit : ce sont les publicités, affichées seulement aux pauses, qui font vivre le championnat.</span>
+          <span class="ad-soon">BIENTÔT</span>
+        </div>
+
       </section>
 
       <!-- ÉCRAN MODE DE COURSE -->
@@ -1319,7 +1346,7 @@
       <section class="screen" id="screen-cars">
         <div class="page-head">
           <h2>La vitrine des 4x4</h2>
-          <p>Treize 4x4 au catalogue, trois offerts au départ, les autres en AfriCoins. Fais tourner la voiture du bout du doigt, balaie pour changer de modèle. Solde : <b><span id="cars-balance">0</span> A</b></p>
+          <p>Treize 4x4 au catalogue, trois offerts au départ, les autres se débloquent avec les AfriCoins gagnés en course. Fais tourner la voiture du bout du doigt, balaie pour changer de modèle. Solde : <b><span id="cars-balance">0</span> A</b></p>
         </div>
         <div class="showcase" id="showcase">
           <div class="sc-stage" id="sc-stage">
@@ -1362,12 +1389,17 @@
       <section class="screen" id="screen-garage">
         <div class="page-head">
           <h2>Le garage · Atelier</h2>
-          <p>Personnalise ton 4x4 : chaque élément se débloque en AfriCoins et reste acquis. Solde : <b><span id="garage-balance">0</span> A</b></p>
+          <p>Personnalise ton 4x4 : chaque élément se débloque avec les AfriCoins gagnés en course et reste acquis. Solde : <b><span id="garage-balance">0</span> A</b></p>
         </div>
         <div id="garage-detail"></div>
         <button class="btn-main" id="btn-launch" type="button">Inclinaison, puis départ · <span id="launch-mode">Traversée Express</span></button>
         <button class="btn-ghost" id="btn-garage-cars" type="button">Changer de voiture</button>
         <button class="btn-ghost" id="btn-garage-modes" type="button">Changer d'épreuve</button>
+        <div class="ad-slot" role="note" aria-label="Emplacement publicitaire">
+          <span class="ad-tag">Publicité</span>
+          <span class="ad-txt">Le garage reste ouvert à tous : chaque 4x4 et chaque accessoire se débloque en jouant, avec les AfriCoins gagnés en course.</span>
+          <span class="ad-soon">BIENTÔT</span>
+        </div>
       </section>
 
       <!-- ÉCRAN CIRCUITS -->
@@ -1396,7 +1428,8 @@
           <div class="rl-row"><span>Grand Raid des Terres terminé</span><b>gains × 1,8</b></div>
           <div class="rl-row"><span>Treize 4x4 au catalogue de la vitrine : trois offerts au départ, les autres se débloquent en AfriCoins, du Bélier du Sahel à 500 A jusqu'à l'Éléphant du Congo</span><b>500 à 4 200 A</b></div>
           <div class="rl-row"><span>Personnalisation de l'atelier, par voiture : couleurs spéciales, accessoires (galerie, tente, jerrycan, snorkel, leds, pare-buffle), jantes et plaque numéro personnalisée</span><b>40 à 120 A</b></div>
-          <div class="rl-row"><span>Tout se paie en AfriCoins, la monnaie électronique du championnat ; recharge et échange par mobile money (Orange Money, M-Pesa, MTN MoMo, Wave) dès l'ouverture des canaux officiels.</span><b>Mobile money</b></div>
+          <div class="rl-row"><span>Le jeu est entièrement gratuit : tout se débloque en jouant, avec les AfriCoins gagnés en course. La recharge par mobile money (Orange Money, M-Pesa, MTN MoMo, Wave), quand elle ouvrira, restera un raccourci optionnel, jamais une obligation.</span><b>100 % gratuit</b></div>
+          <div class="rl-row"><span>Le championnat est financé par la publicité, affichée uniquement aux pauses : bas de l'accueil, écran des résultats et garage. Pendant une course, aucune publicité ne s'affiche.</span><b>Publicité aux pauses</b></div>
           <div class="rl-row"><span>Taux du championnat, ancré dans la monnaie du territoire : les prix des stations et du garage s'affichent aussi en francs congolais.</span><b>1 A = 100 FC</b></div>
           <div class="rl-row"><span>La boucle traverse la vraie Kinshasa, reconnaissable au premier coup d'œil : le fleuve Congo et Brazzaville en face, le Stade des Martyrs, la Tour de l'Échangeur de Limete, le marché de Ndjili et l'aéroport de Ndjili jalonnent le parcours.</span><b>Repères réels</b></div>
           <div class="rl-row"><span>Surfaces : l'asphalte accroche, la latérite glisse et soulève la poussière, la boue de pluie et les gués freinent fort. Garde au sol et robustesse comptent autant que la vitesse.</span><b>Terrain réel</b></div>
@@ -1419,12 +1452,12 @@
         <div class="balance-card">
           <div class="bc-label">Solde AfriCoins · monnaie électronique du championnat</div>
           <div class="bc-value"><span id="wallet-balance">0</span> <small>A</small></div>
-          <div class="bc-sub">Les AfriCoins sont la monnaie électronique officielle de Terres &amp; Pistes : gagnés en course, ils paient les 4x4 et les accessoires du garage.</div>
+          <div class="bc-sub">Les AfriCoins sont la monnaie électronique officielle de Terres &amp; Pistes : gagnés en course, ils paient les 4x4 et les accessoires du garage. Le jeu est 100 % gratuit : tout se débloque en jouant, aucun achat n'est nécessaire.</div>
           <div class="bc-sub" id="wallet-fc" style="margin-top:6px"></div>
         </div>
 
-        <h3 class="section-title">Recharger et échanger · Mobile money</h3>
-        <p class="section-sub">Orange Money, M-Pesa, MTN MoMo et Wave sont les canaux officiels de recharge et d'échange des AfriCoins. Ils s'ouvriront quand un partenaire de paiement sera branché au championnat.</p>
+        <h3 class="section-title">Recharger (optionnel) et échanger · Mobile money</h3>
+        <p class="section-sub">Orange Money, M-Pesa, MTN MoMo et Wave sont les canaux officiels de recharge et d'échange des AfriCoins. La recharge restera toujours un raccourci optionnel : les AfriCoins se gagnent en course, rien n'oblige à en acheter. Ils s'ouvriront quand un partenaire de paiement sera branché au championnat.</p>
         <div class="mm-row"><span class="mm-badge" style="background:#ff7900">OM</span><span class="mm-name">Orange Money</span><span class="mm-soon">BIENTÔT</span></div>
         <div class="mm-row"><span class="mm-badge" style="background:#e40000">M</span><span class="mm-name">M-Pesa</span><span class="mm-soon">BIENTÔT</span></div>
         <div class="mm-row"><span class="mm-badge" style="background:#ffcc00;color:#3a2c00">MTN</span><span class="mm-name">MTN MoMo</span><span class="mm-soon">BIENTÔT</span></div>
@@ -1527,6 +1560,11 @@
           <div class="bd-row" id="res-station-row" hidden><span>Stations · plein et réparations (<span id="res-stops-n">0</span> arrêts)</span><b id="res-station">0</b></div>
           <div class="bd-row" id="res-bonus-row" hidden><span id="res-bonus-label">Prime d'épreuve</span><b id="res-bonus">0</b></div>
           <div class="bd-row"><span>Total</span><b id="res-total">0</b></div>
+        </div>
+        <div class="ad-slot" role="note" aria-label="Emplacement publicitaire">
+          <span class="ad-tag">Publicité</span>
+          <span class="ad-txt">Petite pause publicitaire entre deux courses. Pendant la course, jamais de publicité : rien que la route.</span>
+          <span class="ad-soon">BIENTÔT</span>
         </div>
         <button class="btn-main" id="btn-again" type="button">Rejouer cette épreuve</button>
         <button class="btn-ghost" id="btn-to-garage" type="button">Aller au garage</button>
